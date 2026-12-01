@@ -119,10 +119,12 @@ class OrdenServicioController extends Controller
             ->orderBy('marca')
             ->get();
         $tecnicos = Tecnico::where('id_concession', auth()->user()->id_concession)->get();
+        $productos = Product::where('id_concession', auth()->user()->id_concession)->get();
+        $servicios = Servicio::where('id_concession', auth()->user()->id_concession)->where('estado', true)->get();
 
         $proximoNumero = $this->proximoNumeroOrden(auth()->user()->id_concession);
 
-        return view('ordenes_servicio.create', compact('clientes', 'artefactos', 'tecnicos', 'proximoNumero'));
+        return view('ordenes_servicio.create', compact('clientes', 'artefactos', 'tecnicos', 'productos', 'servicios', 'proximoNumero'));
     }
 
     public function store(Request $request)
