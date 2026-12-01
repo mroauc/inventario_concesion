@@ -91,7 +91,7 @@
 	    }
 
         [class*=sidebar-dark-]{
-            background-color: #132a56;
+            background: linear-gradient(180deg, #1a3a6b 0%, #0f2244 100%);
         }
 
         /* Borde superior corporativo — agregar a cualquier card cuando se desee */

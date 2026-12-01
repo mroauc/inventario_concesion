@@ -1,6 +1,9 @@
 {{-- =============================================
-     INICIO
+     PRINCIPAL
      ============================================= --}}
+<li class="nav-header menu-section-label">Principal</li>
+
+{{-- INICIO --}}
 <li class="nav-item">
     <a href="{{ route('home') }}"
        class="nav-link {{ Request::is('/') || Request::is('home*') ? 'active' : '' }}">
@@ -29,7 +32,7 @@
         <li class="nav-item">
             <a href="{{ route('products.index') }}"
                class="nav-link {{ Request::is('products*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Productos</p>
             </a>
         </li>
@@ -38,7 +41,7 @@
         <li class="nav-item">
             <a href="{{ route('stores.index') }}"
                class="nav-link {{ Request::is('stores*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Bodegas</p>
             </a>
         </li>
@@ -47,7 +50,7 @@
         <li class="nav-item">
             <a href="{{ route('categoryProducts.index') }}"
                class="nav-link {{ Request::is('categoryProducts*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Categorías</p>
             </a>
         </li>
@@ -56,7 +59,7 @@
         <li class="nav-item">
             <a href="{{ route('products.index_importar') }}"
                class="nav-link {{ Request::is('product/importar*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Importar Productos</p>
             </a>
         </li>
@@ -85,7 +88,7 @@
         <li class="nav-item">
             <a href="{{ route('ordenes_servicio.index') }}"
                class="nav-link {{ Request::is('ordenes_servicio*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Órdenes de Servicio</p>
             </a>
         </li>
@@ -94,7 +97,7 @@
         <li class="nav-item">
             <a href="{{ route('clientes.index') }}"
                class="nav-link {{ Request::is('clientes*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Clientes</p>
             </a>
         </li>
@@ -103,7 +106,7 @@
         <li class="nav-item">
             <a href="{{ route('tecnicos.index') }}"
                class="nav-link {{ Request::is('tecnicos*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Técnicos</p>
             </a>
         </li>
@@ -112,7 +115,7 @@
         <li class="nav-item">
             <a href="{{ route('servicios.index') }}"
                class="nav-link {{ Request::is('servicios*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Servicios</p>
             </a>
         </li>
@@ -121,7 +124,7 @@
         <li class="nav-item">
             <a href="{{ route('artefactos.index') }}"
                class="nav-link {{ Request::is('artefactos') || Request::is('artefactos/create') || Request::is('artefactos/*/edit') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Artefactos</p>
             </a>
         </li>
@@ -130,14 +133,14 @@
         <li class="nav-item">
             <a href="{{ route('artefactos.index_importar') }}"
                class="nav-link {{ Request::is('artefactos/importar') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Importar Artefactos</p>
             </a>
         </li>
         <li class="nav-item">
             <a href="{{ route('artefactos.historial') }}"
                class="nav-link {{ Request::is('artefactos/historial-importacion') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Historial Importación</p>
             </a>
         </li>
@@ -146,7 +149,7 @@
         <li class="nav-item">
             <a href="{{ route('tipo_artefactos.index') }}"
                class="nav-link {{ Request::is('tipo_artefactos*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Tipos de Artefacto</p>
             </a>
         </li>
@@ -179,7 +182,7 @@
     <a href="#" class="nav-link {{ $dteActivo ? 'active' : '' }}">
         <i class="nav-icon fas fa-file-invoice"></i>
         <p>
-            Facturacion
+            Facturación
             <i class="right fas fa-angle-left"></i>
         </p>
     </a>
@@ -188,7 +191,7 @@
         <li class="nav-item">
             <a href="{{ route('dte.configuracion.index') }}"
                class="nav-link {{ Request::is('dte/configuracion*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Config. Fiscal</p>
             </a>
         </li>
@@ -197,7 +200,7 @@
         <li class="nav-item">
             <a href="{{ route('dte.certificados.index') }}"
                class="nav-link {{ Request::is('dte/certificados*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Certificados</p>
             </a>
         </li>
@@ -206,7 +209,7 @@
         <li class="nav-item">
             <a href="{{ route('dte.cafs.index') }}"
                class="nav-link {{ Request::is('dte/cafs*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Folios (CAF)</p>
             </a>
         </li>
@@ -224,7 +227,7 @@
         <li class="nav-item">
             <a href="{{ route('dte.boletas.index') }}"
                class="nav-link {{ Request::is('dte/boletas*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Boletas</p>
             </a>
         </li>
@@ -233,14 +236,14 @@
         <li class="nav-item">
             <a href="{{ route('dte.consulta.index') }}"
                class="nav-link {{ Request::is('dte/consulta*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Estado SII</p>
             </a>
         </li>
         <li class="nav-item">
             <a href="{{ route('dte.rcof.index') }}"
                class="nav-link {{ Request::is('dte/rcof*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>RCOF</p>
             </a>
         </li>
@@ -263,15 +266,17 @@
 @endcan
 
 {{-- =============================================
-     ADMINISTRACIÓN (Submenu)
+     SISTEMA
      ============================================= --}}
+<li class="nav-header menu-section-label">Sistema</li>
+
 @canany(['concesiones.ver', 'representantes.ver', 'historial.ver'])
 @php
     $adminActivo = Request::is('concessions*') || Request::is('representative*') || Request::is('historial*');
 @endphp
 <li class="nav-item has-treeview {{ $adminActivo ? 'menu-open' : '' }}">
     <a href="#" class="nav-link {{ $adminActivo ? 'active' : '' }}">
-        <i class="nav-icon fas fa-cog"></i>
+        <i class="nav-icon fas fa-sliders-h"></i>
         <p>
             Administración
             <i class="right fas fa-angle-left"></i>
@@ -282,7 +287,7 @@
         <li class="nav-item">
             <a href="{{ route('concessions.index') }}"
                class="nav-link {{ Request::is('concessions*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Concesiones</p>
             </a>
         </li>
@@ -291,7 +296,7 @@
         <li class="nav-item">
             <a href="{{ route('representative.index') }}"
                class="nav-link {{ Request::is('representative*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Representantes</p>
             </a>
         </li>
@@ -300,7 +305,7 @@
         <li class="nav-item">
             <a href="{{ route('logs.index') }}"
                class="nav-link {{ Request::is('historial*') ? 'active' : '' }}">
-                <i class="far fa-circle nav-icon"></i>
+                <span class="nav-icon dot-indicator"></span>
                 <p>Historial</p>
             </a>
         </li>
@@ -309,9 +314,7 @@
 </li>
 @endcanany
 
-{{-- =============================================
-     ROLES Y PERMISOS (solo super_admin)
-     ============================================= --}}
+{{-- ROLES Y PERMISOS --}}
 @role('super_admin')
 <li class="nav-item">
     <a href="{{ route('roles.index') }}"
@@ -322,9 +325,7 @@
 </li>
 @endrole
 
-{{-- =============================================
-     USUARIOS
-     ============================================= --}}
+{{-- USUARIOS --}}
 @can('usuarios.ver')
 <li class="nav-item">
     <a href="{!! route('users.index') !!}"
@@ -335,17 +336,17 @@
 </li>
 @endcan
 
+{{-- MENSAJES --}}
 @can('mensajes.ver')
 @php $mensajesSinLeer = \App\Models\ContactoLanding::where('leido', false)->count(); @endphp
 <li class="nav-item">
     <a href="{!! route('mensajes.index') !!}"
        class="nav-link {{ Request::is('mensajes-contacto*') ? 'active' : '' }}">
-       {{-- <i class="nav-icon fas fa-message"></i> --}}
        <i class="nav-icon fas fa-inbox"></i>
         <p>
             Mensajes Contacto
             @if($mensajesSinLeer)
-            <span class="badge badge-danger right">{{ $mensajesSinLeer }}</span>
+            <span class="badge badge-danger right" style="background:#f95914">{{ $mensajesSinLeer }}</span>
             @endif
         </p>
     </a>

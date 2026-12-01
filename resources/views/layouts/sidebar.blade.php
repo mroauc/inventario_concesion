@@ -1,62 +1,110 @@
 <style>
-    .liEmpresaActiva{
-        list-style: none;
-        padding: 0rem 1rem;
+    /* ===== Sidebar Corporativo Roaval ===== */
+    .sidebar-brand-area {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        text-decoration: none;
+    }
+    .sidebar-brand-area:hover { text-decoration: none; }
+    .sidebar-brand-area .brand-logo-img {
+        max-width: 180px;
+        height: auto;
+        filter: brightness(1.05);
+    }
+
+    .empresa-activa-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.55rem 1rem;
+        background: rgba(255,255,255,0.06);
+        border-bottom: 1px solid rgba(255,255,255,0.08);
         position: relative;
     }
-
-    .liEmpresaActiva span{
+    .empresa-activa-bar .dot-activo {
+        width: 8px; height: 8px;
+        background: #2ecc71;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .empresa-activa-bar .info-empresa {
+        font-size: 0.72rem;
+        color: rgba(255,255,255,0.6);
+    }
+    .empresa-activa-bar .info-empresa strong {
         color: #fff;
+        font-weight: 600;
     }
-
-    .contNombreEmpresa{
-        text-align: center;
-        border-bottom: 1px solid #4b545c;
-        color: #868a8d;
-        font-weight: 300;
-        font-size: larger;
-    }
-
-    .iconoCambiar{
-        color: #c1c1c1;
+    .empresa-activa-bar .iconoCambiar {
+        color: rgba(255,255,255,0.4);
         position: absolute;
-        right: 10%;
-        top: 3px;
-        transform: scale(1.2);
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
         cursor: pointer;
+        font-size: 0.8rem;
+        transition: color 0.2s;
+    }
+    .empresa-activa-bar .iconoCambiar:hover { color: rgba(255,255,255,0.7); }
+
+    .menu-section-label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        padding: 1rem 1rem 0.3rem;
+        color: rgba(255,255,255,0.35);
+        font-weight: 600;
     }
 
-    .iconoCambiar:hover{
-        transform: scale(1.3);
-    }
-    
-    .sub-menu{
-        display: none;
+    .sub-menu { display: none; }
+    .sub-menu > a { padding-left: 35px; }
+
+    .has-treeview ul {
+        background: rgba(0,0,0,0.15) !important;
     }
 
-    .sub-menu > a{
-        padding-left: 35px;
+    .nav-item { cursor: pointer; }
+
+    /* Active state: barra lateral naranja */
+    .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active,
+    .sidebar-light-primary .nav-sidebar > .nav-item > .nav-link.active {
+        background-color: rgba(249, 89, 20, 0.12);
+        color: #fff;
+        font-weight: 600;
+        border-left: 3px solid #f95914;
+    }
+    .sidebar-dark-primary .nav-sidebar > .nav-item > .nav-link.active .nav-icon {
+        color: #f95914;
     }
 
-    .has-treeview ul{
-        background: rgba(94, 97, 100, 0.349) !important;
+    /* Hover de items */
+    .nav-sidebar .nav-link:hover {
+        background-color: rgba(255,255,255,0.08);
     }
 
-    .nav-item{
-        cursor: pointer;
+    /* Sub-items con dot en vez de circulo */
+    .nav-treeview .nav-link .nav-icon.dot-indicator {
+        width: 5px !important;
+        height: 5px;
+        min-width: 5px;
+        background: rgba(255,255,255,0.25);
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+    .nav-treeview .nav-link.active .nav-icon.dot-indicator {
+        background: #f95914;
     }
 
-    .sidebar-dark-primary .nav-sidebar>.nav-item>.nav-link.active, .sidebar-light-primary .nav-sidebar>.nav-item>.nav-link.active {
-        background-color: #ffffff;
-        color: #132a56;
-    }
-
-    .btn-primary{
+    .btn-primary {
         background-color: #132a56;
         border-color: #132a56;
     }
-
-    .btn-primary:hover{
+    .btn-primary:hover {
         color: #132a56;
         background-color: #fff;
         border-color: #132a56;
@@ -64,26 +112,18 @@
 </style>
 
     <aside class="main-sidebar sidebar-dark-primary elevation-4" style="overflow-x: hidden; color: white;">
-        <a href="{{ route('home') }}" class="brand-link" style="margin-left: 5px">
-            <span class="brand-text font-weight-light">INVENTARIO</span>
+        {{-- Logo Roaval --}}
+        <a href="{{ route('home') }}" class="sidebar-brand-area">
+            <img src="{{ asset('icon/roaval_horizontal.png') }}" alt="Roaval" class="brand-logo-img">
         </a>
-        <div class="liEmpresaActiva brand-text">
-            <li>
-                <span>Empresa Activa:</span>
-                <div class="contNombreEmpresa">
-                    <span>ROAVAL</span>
-                </div>
-                {{-- @if(auth()->user()->empresa_activa !== null)
-                    <div class="contNombreEmpresa">
-                        @if(auth()->user()->empresa_activa !== null)
-                            <span>{{auth()->user()->empresa_activa->nombre}}</span>
-                        @endif
-                    </div>
-                @endif --}}
-            </li>
-            <div class="iconoCambiar">
-                <a class="fas fa-exchange-alt" data-toggle="modal" data-target="#myModal"></a>
+
+        {{-- Empresa activa --}}
+        <div class="empresa-activa-bar">
+            <div class="dot-activo"></div>
+            <div class="info-empresa">
+                <strong>{{ auth()->user()->concession->nombre ?? 'ROAVAL' }}</strong> &middot; Activa
             </div>
+            <a class="iconoCambiar fas fa-exchange-alt" data-toggle="modal" data-target="#myModal"></a>
         </div>
         
         <div class="sidebar" id="sidebar" data-api="tree" data-accordion=0 style="overflow: hidden; height: calc(100vh - 130px); margin-right: 1px">
