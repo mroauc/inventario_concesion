@@ -39,28 +39,88 @@
     {{-- Filtro de rango --}}
     <div class="card card-outline card-primary card-brand-top shadow-sm mb-3">
         <div class="card-body py-3">
-            <form method="GET" action="{{ route('flujo_caja.informes') }}" class="form-row align-items-end">
-                <div class="col-auto">
-                    <label for="desde" class="mb-1 small font-weight-bold">Desde</label>
-                    <input type="date" id="desde" name="desde" class="form-control"
-                           value="{{ $desde->toDateString() }}"
-                           max="{{ \Carbon\Carbon::today()->toDateString() }}">
+            <form method="GET" action="{{ route('flujo_caja.informes') }}" id="form-filtro">
+
+                {{-- Fila 1: Filtro rápido mes/año --}}
+                <div class="form-row align-items-end mb-2">
+                    <div class="col-auto">
+                        <label for="mes" class="mb-1 small font-weight-bold">Mes</label>
+                        <select id="mes" name="mes" class="form-control">
+                            @php
+                                $meses = [
+                                    1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
+                                    5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
+                                    9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
+                                ];
+                                $mesActual = $mes ?? $desde->month;
+                            @endphp
+                            @foreach ($meses as $num => $nombre)
+                                <option value="{{ $num }}" {{ $num == $mesActual ? 'selected' : '' }}>
+                                    {{ $nombre }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <label for="anio" class="mb-1 small font-weight-bold">Año</label>
+                        <select id="anio" name="anio" class="form-control">
+                            @php
+                                $anioActual = $anio ?? $desde->year;
+                                $anioInicio = $anioActual - 3;
+                                $anioFin    = \Carbon\Carbon::now()->year;
+                            @endphp
+                            @for ($a = $anioFin; $a >= $anioInicio; $a--)
+                                <option value="{{ $a }}" {{ $a == $anioActual ? 'selected' : '' }}>
+                                    {{ $a }}
+                                </option>
+                            @endfor
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-brand">
+                            <i class="fas fa-filter mr-1"></i> Ver mes
+                        </button>
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-outline-brand" id="btn-ver-anio">
+                            <i class="fas fa-calendar mr-1"></i> Ver año completo
+                        </button>
+                    </div>
+                    <div class="col text-right">
+                        <span class="text-muted small">
+                            Agrupado por {{ $agrupacion === 'mes' ? 'mes' : 'día' }}
+                        </span>
+                    </div>
                 </div>
-                <div class="col-auto">
-                    <label for="hasta" class="mb-1 small font-weight-bold">Hasta</label>
-                    <input type="date" id="hasta" name="hasta" class="form-control"
-                           value="{{ $hasta->toDateString() }}"
-                           max="{{ \Carbon\Carbon::today()->toDateString() }}">
+
+                {{-- Fila 2: Rango personalizado (colapsado) --}}
+                <div id="rango-custom" style="display:none">
+                    <hr class="my-2">
+                    <div class="form-row align-items-end">
+                        <div class="col-auto">
+                            <label for="desde" class="mb-1 small font-weight-bold">Desde</label>
+                            <input type="date" id="desde" class="form-control" disabled
+                                   value="{{ $desde->toDateString() }}"
+                                   max="{{ \Carbon\Carbon::today()->toDateString() }}">
+                        </div>
+                        <div class="col-auto">
+                            <label for="hasta" class="mb-1 small font-weight-bold">Hasta</label>
+                            <input type="date" id="hasta" class="form-control" disabled
+                                   value="{{ $hasta->toDateString() }}"
+                                   max="{{ \Carbon\Carbon::today()->toDateString() }}">
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-brand">
+                                <i class="fas fa-filter mr-1"></i> Aplicar rango
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-auto">
-                    <button type="submit" class="btn btn-brand">
-                        <i class="fas fa-filter mr-1"></i> Aplicar
-                    </button>
-                </div>
-                <div class="col text-right">
-                    <span class="text-muted small">
-                        Agrupado por {{ $agrupacion === 'mes' ? 'mes' : 'día' }}
-                    </span>
+
+                <div class="mt-2">
+                    <a href="#" id="toggle-rango" class="text-muted small">
+                        <i class="fas fa-sliders-h mr-1"></i> Rango personalizado
+                    </a>
                 </div>
             </form>
         </div>
@@ -118,7 +178,7 @@
                 </div>
                 <div class="card-body">
                     <div class="chart-box-lg"><canvas id="chart-totales"></canvas></div>
-                    <p class="text-muted small mb-0 mt-2">Ingresos y egresos de las tres categorías sumadas, por período.</p>
+                    <p class="text-muted small mb-0 mt-2">Ingresos y egresos de Caja Chica + Tecnoelectro + Transbank sumados, por período. No incluye depósitos al banco.</p>
                 </div>
             </div>
         </div>
@@ -134,7 +194,29 @@
                 <div class="card-body">
                     <div class="chart-box"><canvas id="chart-acumulado"></canvas></div>
                     <p class="text-muted small mb-0 mt-2">
-                        Suma corrida de (ingresos − egresos) de las tres categorías. Muestra si el período va ganando o perdiendo.
+                        <i class="fas fa-info-circle mr-1"></i>
+                        <strong>Cómo se calcula:</strong> cada punto es la suma acumulada de (ingresos − egresos) de Caja Chica + Tecnoelectro + Transbank.
+                        <strong>No incluye</strong> los depósitos al banco, que se muestran en su propio gráfico más abajo.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Neto acumulado últimos 12 meses (independiente del filtro) --}}
+    <div class="row">
+        <div class="col-12 mb-3">
+            <div class="card card-outline card-primary card-brand-top shadow-sm">
+                <div class="card-header py-2">
+                    <h3 class="card-title"><i class="fas fa-chart-bar text-brand mr-2"></i>Neto mensual — Últimos 12 meses</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-box"><canvas id="chart-neto12"></canvas></div>
+                    <p class="text-muted small mb-0 mt-2">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        <strong>Cómo se calcula:</strong> cada barra es ingresos − egresos del mes, sumando Caja Chica + Tecnoelectro + Transbank.
+                        <strong>No incluye</strong> depósitos al banco. Barras azules = neto positivo, naranjas = neto negativo.
+                        Este gráfico siempre muestra los últimos 12 meses, independiente del filtro seleccionado.
                     </p>
                 </div>
             </div>
@@ -166,6 +248,60 @@
 @endsection
 
 @push('page_scripts')
+<script>
+(function() {
+    var form = document.getElementById('form-filtro');
+    var mesSelect = document.getElementById('mes');
+    var anioSelect = document.getElementById('anio');
+    var btnVerAnio = document.getElementById('btn-ver-anio');
+    var toggleRango = document.getElementById('toggle-rango');
+    var rangoCustom = document.getElementById('rango-custom');
+    var desdeInput = document.getElementById('desde');
+    var hastaInput = document.getElementById('hasta');
+
+    // Al enviar con "Ver mes": mes/anio ya tienen name, desde/hasta quedan disabled
+    form.addEventListener('submit', function() {
+        if (rangoCustom.style.display === 'block') {
+            desdeInput.disabled = false;
+            hastaInput.disabled = false;
+            desdeInput.setAttribute('name', 'desde');
+            hastaInput.setAttribute('name', 'hasta');
+            mesSelect.removeAttribute('name');
+            anioSelect.removeAttribute('name');
+        }
+    });
+
+    // "Ver año completo": pone desde=1-ene hasta=31-dic del año seleccionado
+    btnVerAnio.addEventListener('click', function() {
+        var anio = anioSelect.value;
+        desdeInput.disabled = false;
+        hastaInput.disabled = false;
+        desdeInput.value = anio + '-01-01';
+        hastaInput.value = anio + '-12-31';
+        desdeInput.setAttribute('name', 'desde');
+        hastaInput.setAttribute('name', 'hasta');
+        mesSelect.removeAttribute('name');
+        anioSelect.removeAttribute('name');
+        form.submit();
+    });
+
+    // Toggle rango personalizado
+    toggleRango.addEventListener('click', function(e) {
+        e.preventDefault();
+        var abriendo = rangoCustom.style.display === 'none';
+        rangoCustom.style.display = abriendo ? 'block' : 'none';
+        if (abriendo) {
+            desdeInput.disabled = false;
+            hastaInput.disabled = false;
+        } else {
+            desdeInput.disabled = true;
+            hastaInput.disabled = true;
+            desdeInput.removeAttribute('name');
+            hastaInput.removeAttribute('name');
+        }
+    });
+})();
+</script>
 @if (!empty($etiquetas))
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
@@ -324,13 +460,41 @@
         }
     });
 
+    // Neto acumulado últimos 12 meses (independiente del filtro)
+    const etiquetas12 = @json($etiquetas12);
+    const neto12      = @json($neto12);
+
+    new Chart(document.getElementById('chart-neto12'), {
+        type: 'bar',
+        data: {
+            labels: etiquetas12,
+            datasets: [{
+                label: 'Neto del mes', data: neto12,
+                backgroundColor: neto12.map(v => v >= 0 ? color('ingreso') : color('egreso')),
+                borderRadius: 4, borderSkipped: false
+            }]
+        },
+        options: {
+            interaction: { mode: 'index', intersect: false },
+            scales: { x: ejeX, y: ejeMonto },
+            plugins: {
+                legend: { display: false },
+                tooltip: tooltip
+            }
+        }
+    });
+
     // KPIs del período
     const kpis = [
-        { label: 'Ingresos totales', valor: suma(totIngreso), color: color('ingreso') },
-        { label: 'Egresos totales',  valor: suma(totEgreso),  color: color('egreso') },
-        { label: 'Neto del período', valor: suma(totIngreso) - suma(totEgreso), color: color('neto') },
+        { label: 'Ingresos totales', valor: suma(totIngreso), color: color('ingreso'),
+          ayuda: 'Suma de todos los ingresos de Caja Chica + Tecnoelectro + Transbank.' },
+        { label: 'Egresos totales',  valor: suma(totEgreso),  color: color('egreso'),
+          ayuda: 'Suma de todos los egresos de Caja Chica + Tecnoelectro + Transbank. No incluye depósitos al banco.' },
+        { label: 'Neto del período', valor: suma(totIngreso) - suma(totEgreso), color: color('neto'),
+          ayuda: 'Ingresos totales − Egresos totales. No incluye depósitos al banco.' },
         { label: 'Depósitos al banco',
-          valor: suma(depositos.caja_chica) + suma(depositos.tecnoelectro), color: color('tbk') }
+          valor: suma(depositos.caja_chica) + suma(depositos.tecnoelectro), color: color('tbk'),
+          ayuda: 'Total depositado al banco desde Caja Chica y Tecnoelectro. Se muestra aparte y no afecta el neto.' }
     ];
 
     document.getElementById('kpi-row').innerHTML = kpis.map(k => `
@@ -339,6 +503,7 @@
                 <div class="card-body py-3">
                     <div class="kpi-label text-muted">${k.label}</div>
                     <div class="kpi-value" style="color:${k.color}">${clp(k.valor)}</div>
+                    <div class="text-muted small mt-1" style="line-height:1.3">${k.ayuda}</div>
                 </div>
             </div>
         </div>`).join('');

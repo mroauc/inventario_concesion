@@ -66,15 +66,22 @@ class FlujoCajaController extends Controller
         $request->validate([
             'desde' => 'nullable|date',
             'hasta' => 'nullable|date|after_or_equal:desde',
+            'mes'   => 'nullable|integer|between:1,12',
+            'anio'  => 'nullable|integer|min:2020|max:2099',
         ]);
 
-        $desde = $request->filled('desde')
-            ? Carbon::parse($request->input('desde'))->startOfDay()
-            : Carbon::now()->startOfMonth();
+        if ($request->filled('mes') && $request->filled('anio')) {
+            $desde = Carbon::createFromDate($request->input('anio'), $request->input('mes'), 1)->startOfDay();
+            $hasta = $desde->copy()->endOfMonth()->startOfDay();
+        } else {
+            $desde = $request->filled('desde')
+                ? Carbon::parse($request->input('desde'))->startOfDay()
+                : Carbon::now()->startOfMonth();
 
-        $hasta = $request->filled('hasta')
-            ? Carbon::parse($request->input('hasta'))->startOfDay()
-            : Carbon::now()->startOfDay();
+            $hasta = $request->filled('hasta')
+                ? Carbon::parse($request->input('hasta'))->startOfDay()
+                : Carbon::now()->startOfDay();
+        }
 
         // ponytail: rangos largos se agrupan por mes; diario sobre 6 meses es ruido ilegible
         $agrupacion = $desde->diffInDays($hasta) > 60 ? 'mes' : 'dia';
@@ -129,13 +136,43 @@ class FlujoCajaController extends Controller
                 : Carbon::createFromFormat('Y-m-d', $p)->format('d/m');
         })->all();
 
+        // Neto acumulado de los últimos 12 meses (independiente del filtro).
+        // Excluye depósitos al banco para ser consistente con los gráficos del período.
+        $hace12 = Carbon::now()->subMonths(11)->startOfMonth();
+        $filasAnual = MovimientoCaja::where('id_concession', auth()->user()->id_concession)
+            ->where('anulado', false)
+            ->where('fecha', '>=', $hace12->toDateString())
+            ->whereNotIn('medio', ['deposito_banco', 'deposito_banco_tecnoelectro'])
+            ->selectRaw("DATE_FORMAT(fecha, '%Y-%m') as periodo, tipo_movimiento, SUM(monto) as total")
+            ->groupBy('periodo', 'tipo_movimiento')
+            ->orderBy('periodo')
+            ->get();
+
+        $meses12 = collect();
+        for ($i = 0; $i < 12; $i++) {
+            $meses12->push($hace12->copy()->addMonths($i)->format('Y-m'));
+        }
+
+        $neto12 = [];
+        foreach ($meses12 as $m) {
+            $ing = (float) $filasAnual->where('periodo', $m)->where('tipo_movimiento', 'ingreso')->sum('total');
+            $egr = (float) $filasAnual->where('periodo', $m)->where('tipo_movimiento', 'egreso')->sum('total');
+            $neto12[] = $ing - $egr;
+        }
+
+        $etiquetas12 = $meses12->map(fn($m) => Carbon::createFromFormat('Y-m-d', $m . '-01')->locale('es')->isoFormat('MMM YYYY'))->all();
+
         return view('flujo_caja.informes', [
-            'desde'      => $desde,
-            'hasta'      => $hasta,
-            'agrupacion' => $agrupacion,
-            'etiquetas'  => $etiquetas,
-            'series'     => $series,
-            'depositos'  => $depositos,
+            'desde'        => $desde,
+            'hasta'        => $hasta,
+            'mes'          => $desde->month,
+            'anio'         => $desde->year,
+            'agrupacion'   => $agrupacion,
+            'etiquetas'    => $etiquetas,
+            'series'       => $series,
+            'depositos'    => $depositos,
+            'etiquetas12'  => $etiquetas12,
+            'neto12'       => $neto12,
         ]);
     }
 
